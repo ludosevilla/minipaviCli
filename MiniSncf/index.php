@@ -13,8 +13,9 @@ require "../lib/MiniPaviCli.php";	// A modifier
 require "MiniAPISncf.php";
 
 //error_reporting(E_USER_NOTICE|E_USER_WARNING);
-error_reporting(E_ERROR);
+error_reporting(E_ALL);
 ini_set('display_errors',0);
+ini_set("log_errors", 1);
 
 try {
 	MiniPavi\MiniPaviCli::start();
@@ -48,6 +49,7 @@ try {
 			case 0:
 				// Accueil
 				$vdt =MiniPavi\MiniPaviCli::clearScreen().PRO_MIN.PRO_LOCALECHO_OFF;
+				$vdt.=MiniPavi\MiniPaviCli::webMediaSound("http://www.minipavi.fr/minisncf/JingleSNCF.mp3");
 				$vdt.=MiniPavi\MiniPaviCli::setPos(3,1);
 				$vdt.=VDT_G1.VDT_TXTRED.MiniPavi\MiniPaviCli::repeatChar('p',38);
 				$vdt.=MiniPavi\MiniPaviCli::setPos(1,8);
@@ -95,7 +97,7 @@ try {
 					break;
 				}
 				
-				$vdt=MiniPavi\MiniPaviCli::writeLine0('Recherche en cours...');
+				$vdt=MiniPavi\MiniPaviCli::writeLine0('Recherche en cours....');
 				$step=7;
 				$directCall=true;
 				break 2;	// Envoi du message d'attente (et donc arrêt du script) et on passe directement à l'étape 7 par un appel direct au script (sans attente d'entrée utilisateur)
@@ -104,7 +106,7 @@ try {
 			case 7:
 				// Recherche des gares disponibles
 				$tGares = MiniAPISncf::GetGares($context['gare']);
-				if (count($tGares)<1) {
+				if ($tGares === false || count($tGares)<1) {
 					$vdt=MiniPavi\MiniPaviCli::writeLine0('Aucune gare trouvée. Réessayez!');
 					$step=2;
 					break;
@@ -255,8 +257,8 @@ try {
 				$vdt.=VDT_FDINV." Suite ".VDT_FDNORM." ou ".VDT_FDINV." Sommaire ".VDT_FDNORM.VDT_CLRLN;
 			
 				if ($context['vue'] == 'departs')
-					$tRes = MiniAPISncf::getRTDepartures($context['tgares'][$context['idxgare']]['uic_code']);
-				else $tRes = MiniAPISncf::getRTArrivals($context['tgares'][$context['idxgare']]['uic_code']);
+					$tRes = MiniAPISncf::getRTDepartures($context['tgares'][$context['idxgare']]['id']);
+				else $tRes = MiniAPISncf::getRTArrivals($context['tgares'][$context['idxgare']]['id']);
 				
 				if (!is_array($tRes) || count($tRes)<1) {
 					if ($context['vue'] == 'departs')
@@ -323,7 +325,7 @@ try {
 				// Seule une touche de fonction est attendue: pas besoin de créer une zone de saisie, toutes les touches de fonctions sont acceptées
 
 				if (MiniPavi\MiniPaviCli::$fctn == 'SOMMAIRE') {
-					$step = 9;
+					$step = 0;
 					break;
 				}
 				if (MiniPavi\MiniPaviCli::$fctn == 'REPETITION') {
