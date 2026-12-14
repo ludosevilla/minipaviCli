@@ -99,7 +99,7 @@ class MiniAPISncf {
 				return false;
 			}
 			
-			$tab=json_decode($result,true,10,JSON_INVALID_UTF8_SUBSTITUTE);
+			$tab=json_decode($result,true,15,JSON_INVALID_UTF8_SUBSTITUTE);
 			
 			
 			foreach($tab['arrivals'] as $departure) {
@@ -165,7 +165,7 @@ class MiniAPISncf {
 				return false;
 			}
 			
-			$tab=json_decode($result,true,10,JSON_INVALID_UTF8_SUBSTITUTE);
+			$tab=json_decode($result,true,15,JSON_INVALID_UTF8_SUBSTITUTE);
 			
 			foreach($tab['departures'] as $departure) {
 				
